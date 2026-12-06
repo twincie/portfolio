@@ -44,6 +44,14 @@ const groups = [
       { name: "Unit Testing", icon: "test" },
     ],
   },
+  {
+    label: "AI tools",
+    skills: [
+      { name: "Codex", icon: "terminal" },
+      { name: "DeepSeek", icon: "search" },
+      { name: "Claude", icon: "chat" },
+    ],
+  },
 ] satisfies { label: string; skills: { name: string; icon: SkillIcon }[] }[];
 
 function SkillMark({ icon }: { icon: SkillIcon }) {
