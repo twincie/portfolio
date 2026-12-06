@@ -386,7 +386,12 @@ a {
   margin-bottom: clamp(24px, 2.4vw, 36px);
 }
 
-.project-list,
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 304px), 1fr));
+  gap: 12px;
+}
+
 .skills-grid,
 .credentials-grid {
   display: grid;
@@ -400,6 +405,10 @@ a {
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+}
+
+.education-card,
+.certifications-card {
   padding: clamp(20px, 3vw, 40px);
 }
 
@@ -407,21 +416,35 @@ a {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  padding: clamp(14px, 2vw, 22px);
+}
+
+.project-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .project-icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 16px;
+  flex: none;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--accent);
-  font-size: 22px;
+  font-size: 18px;
 }
 
-.project h3,
+.project h3 {
+  font-size: clamp(19px, 2.1vw, 23px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
 .experience-item h3 {
   font-size: clamp(23px, 2.65vw, 40px);
   font-weight: 700;
@@ -431,17 +454,25 @@ a {
 
 .project p,
 .experience-description {
-  max-width: 54ch;
-  margin-top: 12px;
   color: var(--muted);
   font-size: 16px;
   line-height: 1.55;
 }
 
+.project p {
+  margin-top: 10px;
+  line-height: 1.45;
+}
+
+.experience-description {
+  max-width: 54ch;
+  margin-top: 12px;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 5px;
 }
 
 .project-footer {
@@ -449,13 +480,14 @@ a {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 20px;
+  gap: 8px 12px;
   width: 100%;
   margin-top: auto;
-  padding-top: 23px;
+  padding-top: 13px;
 }
 
 .project-repository {
+  min-height: 28px;
   font-size: 14px;
   font-weight: 700;
 }
@@ -463,8 +495,8 @@ a {
 .tags li {
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 13px;
+  padding: 3px 7px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -851,7 +883,6 @@ a {
     margin-top: 19px;
   }
 
-  .project-list,
   .skills-grid,
   .credentials-grid,
   .about-copy,
