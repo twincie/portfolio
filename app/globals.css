@@ -533,6 +533,7 @@ a {
 
 .skill-icon > .icon { color: var(--accent); }
 .skill-logo { fill: currentColor; }
+.skill-image { object-fit: contain; }
 
 .skill-name {
   position: absolute;

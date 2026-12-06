@@ -1,8 +1,9 @@
+import Image from "next/image";
 import Icon, { type IconName } from "./Icon";
 import SkillIcons from "./SkillIcons";
 import { skillLogos } from "./skill-logos";
 
-type SkillIcon = IconName | { hex: string; path: string };
+type SkillIcon = IconName | { hex: string; path: string } | { src: string };
 
 const groups = [
   {
@@ -47,15 +48,16 @@ const groups = [
   {
     label: "AI tools",
     skills: [
-      { name: "Codex", icon: "terminal" },
-      { name: "DeepSeek", icon: "search" },
-      { name: "Claude", icon: "chat" },
+      { name: "Codex", icon: { src: "/ai-tools/codex.webp" } },
+      { name: "DeepSeek", icon: { src: "/ai-tools/deepseek.svg" } },
+      { name: "Claude", icon: { src: "/ai-tools/claude.svg" } },
     ],
   },
 ] satisfies { label: string; skills: { name: string; icon: SkillIcon }[] }[];
 
 function SkillMark({ icon }: { icon: SkillIcon }) {
   if (typeof icon === "string") return <Icon name={icon} />;
+  if ("src" in icon) return <Image src={icon.src} alt="" width={32} height={32} className="skill-image" />;
 
   const hasBrandColor = icon.hex !== "000000" && icon.hex !== "FFFFFF";
   return (
