@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import nodemailer from "nodemailer";
+import { createSmtpDelivery } from "../server/contact-smtp.mjs";
 import { handleContact } from "../server/contact.mjs";
 
 const origin = "https://portfolio.example";
@@ -12,6 +14,36 @@ function contactRequest(fields, headers = {}) {
     body: JSON.stringify(fields),
   });
 }
+
+test("uses the portfolio's Gmail account when only the app password is configured", async (t) => {
+  const sendMail = t.mock.fn(async () => ({ accepted: ["oyebodej2@gmail.com"] }));
+  const createTransport = t.mock.method(nodemailer, "createTransport", () => ({ sendMail }));
+  const deliver = createSmtpDelivery({ SMTP_PASS: "abcd efgh ijkl mnop" });
+  assert.equal(typeof deliver, "function");
+  await deliver(validFields);
+
+  const [settings] = createTransport.mock.calls[0].arguments;
+  assert.equal(settings.host, "smtp.gmail.com");
+  assert.equal(settings.port, 587);
+  assert.equal(settings.requireTLS, true);
+  assert.deepEqual(settings.auth, { user: "oyebodej2@gmail.com", pass: "abcdefghijklmnop" });
+  const [mail] = sendMail.mock.calls[0].arguments;
+  assert.equal(mail.to, "oyebodej2@gmail.com");
+  assert.equal(mail.replyTo.address, validFields.email);
+});
+
+test("requires the SMTP password and keeps explicit provider settings", (t) => {
+  const createTransport = t.mock.method(nodemailer, "createTransport", () => ({}));
+  assert.equal(createSmtpDelivery({}), undefined);
+  assert.equal(createSmtpDelivery({ SMTP_HOST: "smtp.example.com", SMTP_PASS: "testing" }), undefined);
+  assert.equal(createTransport.mock.callCount(), 0);
+
+  createSmtpDelivery({ SMTP_HOST: "smtp.example.com", SMTP_USER: "relay@example.com", SMTP_PASS: "word with spaces", SMTP_PORT: "465" });
+  const [settings] = createTransport.mock.calls[0].arguments;
+  assert.equal(settings.host, "smtp.example.com");
+  assert.equal(settings.secure, true);
+  assert.equal(settings.auth.pass, "word with spaces");
+});
 
 test("passes only normalized contact fields to the server-side delivery function", async () => {
   const received = [];

@@ -41,16 +41,16 @@ Deploy the updated project after saving the variables.
 
 | Variable | Value |
 | --- | --- |
-| `SMTP_HOST` | SMTP host supplied by the mail provider |
+| `SMTP_HOST` | SMTP host, defaults to `smtp.gmail.com` |
 | `SMTP_PORT` | `587` for STARTTLS (default) or `465` for implicit TLS |
-| `SMTP_USER` | Provider SMTP username |
-| `SMTP_PASS` | Provider SMTP password or app password |
+| `SMTP_USER` | SMTP username, defaults to `oyebodej2@gmail.com` when using Gmail |
+| `SMTP_PASS` | Required provider SMTP password or app password |
 | `SMTP_FROM` | Verified sender address, defaults to `SMTP_USER` |
 | `CONTACT_TO` | Destination inbox, defaults to the portfolio's public Gmail address |
 
-For Johnson's Gmail account, use `smtp.gmail.com`, port `587`, and
-`oyebodej2@gmail.com` for `SMTP_USER` and `CONTACT_TO`. Set `SMTP_PASS` in the
-host's secret settings to a [Google app password](https://support.google.com/accounts/answer/185833).
+For Johnson's Gmail account, the only required environment variable is
+`SMTP_PASS`. Set it in the host's secret settings to a
+[Google app password](https://support.google.com/accounts/answer/185833).
 The account needs 2-Step Verification to generate an app password.
 
 On **ChatGPT Sites**, deploy the existing Worker build. The Worker forwards

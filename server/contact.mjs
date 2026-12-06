@@ -97,7 +97,10 @@ export async function handleContact(request, { deliver, clientIp, trustedRelay =
     return respond(400, { sent: false });
   }
 
-  if (!deliver) return respond(503, { sent: false });
+  if (!deliver) {
+    console.error("Portfolio contact delivery is not configured");
+    return respond(503, { sent: false });
+  }
 
   const retryAfter = checkRateLimit(clientIp);
   if (retryAfter) return respond(429, { sent: false }, { "Retry-After": String(retryAfter) });
@@ -105,8 +108,11 @@ export async function handleContact(request, { deliver, clientIp, trustedRelay =
   try {
     await deliver({ name, email, message });
     return respond(200, { sent: true });
-  } catch {
-    console.error("Portfolio contact delivery failed");
+  } catch (error) {
+    const code = typeof error?.code === "string" && /^[A-Z_]{2,25}$/.test(error.code)
+      ? error.code
+      : "UNKNOWN";
+    console.error("Portfolio contact delivery failed", code);
     return respond(502, { sent: false });
   }
 }

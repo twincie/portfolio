@@ -4,6 +4,8 @@ import nodemailer from "nodemailer";
 import { handleContact } from "./contact.mjs";
 
 const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const gmailHost = "smtp.gmail.com";
+const portfolioInbox = "oyebodej2@gmail.com";
 
 function escapeHtml(text) {
   return text.replace(/[&<>"']/g, (character) => entities[character]);
@@ -44,13 +46,17 @@ function formatEmail({ name, email, message }) {
   };
 }
 
-function createSmtpDelivery(env) {
-  const { SMTP_HOST: host, SMTP_USER: user, SMTP_PASS: pass } = env;
-  const port = Number(env.SMTP_PORT || 587);
-  const from = env.SMTP_FROM || user;
-  const to = env.CONTACT_TO || "oyebodej2@gmail.com";
+export function createSmtpDelivery(env) {
+  const host = env.SMTP_HOST?.trim() || gmailHost;
+  const gmail = host.toLowerCase() === gmailHost;
+  const user = env.SMTP_USER?.trim() || (gmail ? portfolioInbox : "");
+  const password = env.SMTP_PASS || "";
+  const pass = gmail ? password.replace(/\s/g, "") : password;
+  const port = Number(env.SMTP_PORT?.trim() || 587);
+  const from = env.SMTP_FROM?.trim() || user;
+  const to = env.CONTACT_TO?.trim() || portfolioInbox;
 
-  if (!host || !user || !pass || !from || !Number.isInteger(port) || port < 1 || port > 65535 || port === 25) {
+  if (!user || !pass.trim() || !Number.isInteger(port) || port < 1 || port > 65535 || port === 25) {
     return undefined;
   }
 
