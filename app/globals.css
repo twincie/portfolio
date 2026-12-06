@@ -444,9 +444,20 @@ a {
   gap: 7px;
 }
 
-.project .tags {
+.project-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  width: 100%;
   margin-top: auto;
   padding-top: 23px;
+}
+
+.project-repository {
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .tags li {

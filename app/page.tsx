@@ -10,26 +10,30 @@ const projects = [
   {
     title: "Banking Platform Backend",
     icon: "bank",
-    description: "Built a banking backend for account access and transfers, with transaction history and role-based permissions.",
-    tags: ["Java", "Spring Boot", "MySQL"],
+    description: "Built a banking backend for account authentication, wallet transfers, and transaction history.",
+    tags: ["Java", "Spring Boot", "PostgreSQL"],
+    repository: "https://github.com/twincie/BankMicroservices",
   },
   {
     title: "Comprehensive Fee Service",
     icon: "calculator",
     description: "A service for configuring fees by transaction type and calculating the applicable charge.",
     tags: ["Java", "Spring Boot", "Microservices"],
+    repository: "https://github.com/twincie/Feeservice",
   },
   {
     title: "Yoruba OCR System",
     icon: "scan",
     description: "Built an optical character recognition system for Yoruba text using Python, OpenCV, and Tesseract.",
     tags: ["Python", "OpenCV", "Tesseract"],
+    repository: null,
   },
   {
     title: "Max Music Player",
     icon: "headphones",
     description: "Designed a Python desktop player with a custom interface and dynamic playlists.",
     tags: ["Python", "Desktop", "UI"],
+    repository: "https://github.com/twincie/max",
   },
 ] as const;
 
@@ -105,14 +109,21 @@ export default function Home() {
         <section className="work shell section" id="work" aria-labelledby="work-title" tabIndex={-1}>
           <h2 className="section-title" id="work-title">Selected projects</h2>
           <div className="project-list">
-            {projects.map(({ title, description, tags, icon }) => (
+            {projects.map(({ title, description, tags, icon, repository }) => (
               <article className="project" key={title}>
                 <span className="project-icon"><Icon name={icon} /></span>
                 <h3>{title}</h3>
                 <p>{description}</p>
-                <ul className="tags" aria-label={`Technologies for ${title}`}>
-                  {tags.map((tag) => <li key={tag}>{tag}</li>)}
-                </ul>
+                <div className="project-footer">
+                  <ul className="tags" aria-label={`Technologies for ${title}`}>
+                    {tags.map((tag) => <li key={tag}>{tag}</li>)}
+                  </ul>
+                  {repository && (
+                    <a className="text-link link-with-icon project-repository" href={repository} aria-label={`View on GitHub for ${title}`}>
+                      <Icon name="github" /> View on GitHub
+                    </a>
+                  )}
+                </div>
               </article>
             ))}
           </div>
