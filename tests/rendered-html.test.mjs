@@ -28,6 +28,9 @@ test("exports the portfolio with working section links and landmarks", async () 
     assert.ok(ids.includes(target), `Missing fragment target: #${target}`);
   }
   assert.match(page, /<details[^>]*>\s*<summary[^>]*>/);
+  assert.match(page, /<section[^>]*id="contact"/);
+  assert.match(page, /<form[^>]*action="\/api\/contact"[^>]*method="post"/);
+  assert.match(page, /<h3>Outside of work<\/h3>/);
   assert.match(page, /href="mailto:oyebodej2@gmail\.com"/);
 });
 

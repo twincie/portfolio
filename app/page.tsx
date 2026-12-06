@@ -1,4 +1,6 @@
 import Image from "next/image";
+import ContactForm from "./ContactForm";
+import Icon from "./Icon";
 import MobileMenu from "./MobileMenu";
 import ThemeToggle from "./ThemeToggle";
 import { navigation } from "./navigation";
@@ -6,25 +8,29 @@ import { navigation } from "./navigation";
 const projects = [
   {
     title: "Banking Platform Backend",
+    icon: "bank",
     description: "Built a banking backend for account access and transfers, with transaction history and role-based permissions.",
     tags: ["Java", "Spring Boot", "MySQL"],
   },
   {
     title: "Comprehensive Fee Service",
+    icon: "calculator",
     description: "A service for configuring fees by transaction type and calculating the applicable charge.",
     tags: ["Java", "Spring Boot", "Microservices"],
   },
   {
     title: "Yoruba OCR System",
+    icon: "scan",
     description: "Built an optical character recognition system for Yoruba text using Python, OpenCV, and Tesseract.",
     tags: ["Python", "OpenCV", "Tesseract"],
   },
   {
     title: "Max Music Player",
+    icon: "headphones",
     description: "Designed a Python desktop player with a custom interface and dynamic playlists.",
     tags: ["Python", "Desktop", "UI"],
   },
-];
+] as const;
 
 const experience = [
   {
@@ -54,7 +60,7 @@ const skillGroups = [
   { label: "Delivery & security", skills: ["Docker", "CI/CD", "Git", "Swagger", "JWT", "OAuth2", "Unit Testing"] },
 ];
 
-const email = "mailto:oyebodej2@gmail.com";
+const email = "oyebodej2@gmail.com";
 const resume = "/Johnson-Oyebode-CV.pdf";
 const github = "https://github.com/twincie";
 const linkedin = "https://linkedin.com/in/johnson-oyebode-3a9b4b237";
@@ -70,7 +76,7 @@ export default function Home() {
             <nav className="nav-links" aria-label="Main navigation">
               {navigation.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}
             </nav>
-            <a className="nav-cta" href={email}>Say hello</a>
+            <a className="nav-cta" href="#contact">Say hello</a>
             <MobileMenu />
             <ThemeToggle />
           </div>
@@ -81,7 +87,7 @@ export default function Home() {
         <section className="hero shell" id="top" aria-labelledby="hero-title" tabIndex={-1}>
           <div className="hero-identity">
             <p className="hero-name">Johnson Oyebode</p>
-            <p className="hero-location">Backend engineer · Lagos, Nigeria</p>
+            <p className="hero-location"><Icon name="pin" /> Backend engineer · Lagos, Nigeria</p>
           </div>
           <Image
             className="portrait"
@@ -95,9 +101,9 @@ export default function Home() {
             <h1 id="hero-title">Backend systems <em>for payments.</em></h1>
             <p className="hero-summary">I build APIs and microservices with Java, Spring Boot, and Python. My fintech work includes transaction processing and corporate onboarding.</p>
             <div className="hero-actions">
-              <a className="primary-link" href="#work">Explore projects <span aria-hidden="true">↓</span></a>
-              <a className="text-link" href={resume} download>Download CV</a>
-              <a className="text-link" href={github}>GitHub</a>
+              <a className="primary-link" href="#work">Explore projects</a>
+              <a className="text-link link-with-icon" href={resume} download><Icon name="download" /> Download CV</a>
+              <a className="text-link link-with-icon" href={github}><Icon name="github" /> GitHub</a>
             </div>
           </div>
         </section>
@@ -105,8 +111,9 @@ export default function Home() {
         <section className="work shell section" id="work" aria-labelledby="work-title" tabIndex={-1}>
           <h2 className="section-title" id="work-title">Selected projects</h2>
           <div className="project-list">
-            {projects.map(({ title, description, tags }) => (
+            {projects.map(({ title, description, tags, icon }) => (
               <article className="project" key={title}>
+                <span className="project-icon"><Icon name={icon} /></span>
                 <h3>{title}</h3>
                 <p>{description}</p>
                 <ul className="tags" aria-label={`Technologies for ${title}`}>
@@ -166,25 +173,38 @@ export default function Home() {
 
         <section className="about" id="about" aria-labelledby="about-title" tabIndex={-1}>
           <div className="about-copy shell">
-            <h2 className="section-title" id="about-title">About me</h2>
-            <p>I enjoy turning complex requirements into dependable backend systems. Beyond payments, I’ve worked on automation and on making machine learning models usable through APIs.</p>
+            <div className="about-story">
+              <h2 className="section-title" id="about-title">A bit about <em>me.</em></h2>
+              <p>I’m Johnson, a backend engineer based in Lagos. My favourite part of the job is taking a complex requirement and turning it into something people can rely on.</p>
+              <p>I’ve done that with payment APIs and corporate onboarding, and explored how automation and machine learning can solve practical problems.</p>
+            </div>
+            <div className="about-interests">
+              <h3>Outside of work</h3>
+              <ul>
+                <li><Icon name="book" /> Reading</li>
+                <li><Icon name="research" /> Research</li>
+              </ul>
+            </div>
           </div>
+        </section>
+
+        <section className="contact shell" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
+          <div className="contact-intro">
+            <h2 className="section-title" id="contact-title">Get in touch</h2>
+            <p>Have a role or a project in mind? I’d love to hear about it.</p>
+            <a className="email-action" href={`mailto:${email}`}><Icon name="mail" /> Email me directly</a>
+            <p className="email-address">{email}</p>
+          </div>
+          <ContactForm />
         </section>
       </main>
 
       <footer className="site-footer shell">
-        <a className="footer-link" href={email}>
-          <span>Get in touch</span>
-          <span className="email-action" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M3 6.5h18v11H3zM4 7.5l8 6 8-6" /></svg>
-            <span>Email me</span>
-          </span>
-        </a>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Johnson Oyebode</span>
           <div className="footer-profiles">
-            <a className="text-link" href={linkedin}>LinkedIn</a>
-            <a className="text-link" href={github}>GitHub</a>
+            <a className="text-link link-with-icon" href={linkedin}><Icon name="linkedin" /> LinkedIn</a>
+            <a className="text-link link-with-icon" href={github}><Icon name="github" /> GitHub</a>
           </div>
         </div>
       </footer>

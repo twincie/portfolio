@@ -1,10 +1,13 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { handleContact } from "../server/contact.mjs";
 
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
+  CONTACT_RELAY_URL?: string;
+  CONTACT_RELAY_SECRET?: string;
   IMAGES?: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -28,6 +31,33 @@ interface ExecutionContext {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/api/contact" || url.pathname === "/api/contact/") {
+      const { CONTACT_RELAY_URL: relayUrl, CONTACT_RELAY_SECRET: secret } = env;
+      const clientIp = request.headers.get("CF-Connecting-IP") ?? undefined;
+      const deliver = relayUrl?.startsWith("https://") && secret
+        ? async (message: { name: string; email: string; message: string }) => {
+            const headers = new Headers({
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${secret}`,
+            });
+            if (clientIp) headers.set("X-Contact-Client-IP", clientIp);
+
+            const response = await fetch(relayUrl, {
+              method: "POST",
+              headers,
+              body: JSON.stringify(message),
+              redirect: "error",
+              signal: AbortSignal.timeout(20000),
+            });
+            if (!response.ok || (await response.json()).sent !== true) {
+              throw new Error("Contact relay did not accept the message");
+            }
+          }
+        : undefined;
+
+      return handleContact(request, { deliver, clientIp });
+    }
 
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
