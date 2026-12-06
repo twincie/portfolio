@@ -4,3 +4,5 @@ export const siteUrl = (
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "https://johnson-oyebode-portfolio.oyebodej2.chatgpt.site")
 ).replace(/\/$/, "");
+
+export const homeUrl = `${siteUrl}/`;

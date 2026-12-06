@@ -1,40 +1,54 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-const links = [
-  { href: "#work", label: "Projects" },
-  { href: "#skills", label: "Skills" },
-  { href: "#experience", label: "Experience" },
-  { href: "#about", label: "About" },
-];
+import { useEffect, useRef } from "react";
+import { navigation } from "./navigation";
 
 export default function MobileMenu() {
-  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key !== "Escape" || !menu?.open) return;
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
     }
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+
+    menu.addEventListener("keydown", closeOnEscape);
+    return () => menu.removeEventListener("keydown", closeOnEscape);
   }, []);
 
   return (
-    <div className="mobile-menu">
-      <button
-        className="menu-toggle"
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls="mobile-navigation"
-        aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-        onClick={() => setIsOpen((open) => !open)}
-      >
-        <span /><span />
-      </button>
-      {isOpen && <nav className="mobile-navigation" id="mobile-navigation" aria-label="Mobile navigation">
-        {links.map((link) => <a key={link.href} href={link.href} onClick={() => setIsOpen(false)}>{link.label}</a>)}
-      </nav>}
-    </div>
+    <details
+      className="mobile-menu"
+      ref={menuRef}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          event.currentTarget.open = false;
+        }
+      }}
+    >
+      <summary className="menu-toggle">
+        <span className="visually-hidden">Navigation menu</span>
+        <span className="menu-icon" aria-hidden="true" />
+      </summary>
+      <nav className="mobile-navigation" aria-label="Mobile navigation">
+        {navigation.map(({ href, label }) => (
+          <a
+            key={href}
+            href={href}
+            onClick={() => {
+              const menu = menuRef.current;
+              if (menu) menu.open = false;
+            }}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+    </details>
   );
 }

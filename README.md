@@ -19,6 +19,14 @@ Create the production files with:
 npm run build
 ```
 
+Run `npm run lint` and `npm test` before publishing. The test script builds the
+site and checks the files in `out/`.
+
+The static export serves the portfolio, CV, and images directly. Contact links
+open the visitor's email client. The Cloudflare Worker configuration supports
+Sites hosting. The D1 schema, notes example, and ChatGPT sign-in helper are
+starter code without any callers on the portfolio page.
+
 ## Universal deployment settings
 
 These settings work on platforms that support builds from Git repositories:
@@ -30,7 +38,11 @@ These settings work on platforms that support builds from Git repositories:
 | Build command | `npm run build` |
 | Publish/output directory | `out` |
 | Node.js version | `22` |
-| Environment variables | None |
+| Environment variables | Optional `NEXT_PUBLIC_SITE_URL` for the canonical origin |
+
+Set `NEXT_PUBLIC_SITE_URL` to the public production origin when deploying to a
+different domain. The same origin drives the canonical URL, social previews,
+robots file, and sitemap.
 
 ## Platform notes
 

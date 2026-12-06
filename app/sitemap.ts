@@ -1,14 +1,11 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "./site";
+import { homeUrl, siteUrl } from "./site";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [{
-    url: siteUrl,
-    lastModified: new Date(),
-    changeFrequency: "monthly",
-    priority: 1,
+    url: homeUrl,
     images: [`${siteUrl}/johnson-oyebode-hd.jpg`],
   }];
 }

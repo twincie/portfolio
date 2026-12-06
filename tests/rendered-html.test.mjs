@@ -1,91 +1,72 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const developmentPreviewMeta =
-  /<meta(?=[^>]*\bname=["']codex-preview["'])(?=[^>]*\bcontent=["']development["'])[^>]*>/i;
-const templateRoot = new URL("../", import.meta.url);
-const previewRoot = new URL("../app/_sites-preview/", import.meta.url);
+const output = new URL("../out/", import.meta.url);
 
-async function render() {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-
-  return worker.fetch(
-    new Request("http://localhost/", {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
-  );
+function readOutput(path, encoding) {
+  return readFile(new URL(path, output), encoding);
 }
 
-test("server-renders the starter loading skeleton", async () => {
-  const response = await render();
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+test("exports the portfolio with working section links and landmarks", async () => {
+  const html = await readOutput("index.html", "utf8");
+  const page = html.split("</footer>")[0];
 
-  const html = await response.text();
-  assert.match(html, developmentPreviewMeta);
-  assert.match(html, /<title>Your site is taking shape<\/title>/i);
-  assert.match(html, /Building your site/);
-  assert.match(html, /Your site is taking shape/);
-  assert.match(
-    html,
-    /Your first version will appear here automatically when it’s ready\./,
-  );
-  assert.doesNotMatch(html, /Codex/);
-  assert.match(html, /react-loading-skeleton/);
-  assert.match(html, /role="status"/);
+  assert.match(html, /<html[^>]* lang="en-NG"/);
+  assert.match(html, /<title>Johnson Oyebode \| Backend Engineer in Lagos, Nigeria<\/title>/);
+  assert.match(page, /<main\b[^>]* id="main-content"/);
+  assert.match(page, /<h1 id="hero-title">Backend systems <em>for payments\.<\/em><\/h1>/);
+  assert.match(page, /<h2[^>]*>Selected projects<\/h2>/);
+  assert.match(page, /<h3>Banking Platform Backend<\/h3>/);
+  assert.match(page, /<h3>Remita Payment Services Ltd<\/h3>/);
+  assert.doesNotMatch(page, /Your site is taking shape/);
+
+  const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+
+  for (const [, target] of page.matchAll(/\bhref="#([^"]+)"/g)) {
+    assert.ok(ids.includes(target), `Missing fragment target: #${target}`);
+  }
+  assert.match(page, /<details[^>]*>\s*<summary[^>]*>/);
+  assert.match(page, /href="mailto:oyebodej2@gmail\.com"/);
 });
 
-test("keeps the loading skeleton scoped and disposable", async () => {
-  const [preview, css, page, layout, packageJson, files] = await Promise.all([
-    readFile(new URL("SkeletonPreview.tsx", previewRoot), "utf8"),
-    readFile(new URL("preview.css", previewRoot), "utf8"),
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readdir(previewRoot),
+test("exports the CV and the on-page and social images", async () => {
+  const [html, resume, portrait, socialImage] = await Promise.all([
+    readOutput("index.html", "utf8"),
+    readOutput("Johnson-Oyebode-CV.pdf"),
+    readOutput("johnson-oyebode-portrait.webp"),
+    readOutput("og.png"),
   ]);
 
-  assert.deepEqual(files.sort(), ["SkeletonPreview.tsx", "preview.css"]);
-  assert.match(preview, /from "react-loading-skeleton"/);
-  assert.match(preview, /baseColor="#eceae7"/);
-  assert.match(preview, /highlightColor="#f9f8f6"/);
-  assert.match(preview, /duration=\{2\.8\}/);
-  assert.match(preview, /sites-skeleton-search-placeholder/);
-  assert.match(packageJson, /"react-loading-skeleton": "3\.5\.0"/);
+  assert.match(html, /<a\b[^>]*href="\/Johnson-Oyebode-CV\.pdf"[^>]* download/);
+  assert.match(html, /<img\b[^>]*alt="Portrait of Johnson Oyebode"[^>]*src="\/johnson-oyebode-portrait\.webp"/);
+  assert.equal(resume.subarray(0, 5).toString(), "%PDF-");
+  assert.equal(portrait.subarray(8, 12).toString(), "WEBP");
+  assert.equal(socialImage.subarray(1, 4).toString(), "PNG");
+});
 
-  const shellIndex = preview.indexOf('className="sites-skeleton-shell"');
-  const statusIndex = preview.indexOf('className="sites-skeleton-status"');
-  assert.ok(shellIndex >= 0 && statusIndex > shellIndex);
-  assert.match(css, /position:\s*fixed/);
-  assert.match(css, /inset:\s*0/);
-  assert.match(css, /opacity:\s*0\.52/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.doesNotMatch(css, /#020617|canvas|pets|progress/i);
-  assert.doesNotMatch(
-    preview,
-    /loading-spinner|status-mark|status-progress|canvas|cookie|random/i,
-  );
+test("publishes consistent canonical and search discovery URLs", async () => {
+  const [html, sitemap, robots] = await Promise.all([
+    readOutput("index.html", "utf8"),
+    readOutput("sitemap.xml", "utf8"),
+    readOutput("robots.txt", "utf8"),
+  ]);
 
-  assert.match(page, /export const metadata:\s*Metadata/);
-  assert.match(page, /"codex-preview": "development"/);
-  assert.match(page, /<SkeletonPreview \/>/);
-  assert.match(layout, /title:\s*"Starter Project"/);
-  assert.doesNotMatch(layout, /codex-preview|_sites-preview|themeColor|\bViewport\b/);
-  assert.doesNotMatch(css, /(^|\s)(html|body)\s*\{/m);
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  assert.ok(canonical, "The exported page needs a canonical URL");
+  const origin = new URL(canonical).origin;
+  assert.equal(canonical, `${origin}/`);
+  assert.ok(html.includes(`<meta property="og:url" content="${canonical}"`));
+  assert.ok(html.includes(`<meta property="og:image" content="${origin}/og.png"`));
 
-  await assert.rejects(
-    access(new URL("public/_sites-preview", templateRoot)),
-  );
+  const structuredData = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
+  assert.ok(structuredData, "The exported page needs structured data");
+  const profile = JSON.parse(structuredData)["@graph"].find((item) => item["@type"] === "ProfilePage");
+  assert.equal(profile.url, canonical);
+
+  assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
+  assert.ok(sitemap.includes(`<image:loc>${origin}/johnson-oyebode-hd.jpg</image:loc>`));
+  assert.doesNotMatch(sitemap, /<lastmod>/);
+  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
 });
