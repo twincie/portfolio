@@ -2,6 +2,7 @@ import Image from "next/image";
 import ContactForm from "./ContactForm";
 import Icon from "./Icon";
 import MobileMenu from "./MobileMenu";
+import Skills from "./Skills";
 import ThemeToggle from "./ThemeToggle";
 import { navigation } from "./navigation";
 
@@ -51,13 +52,6 @@ const experience = [
     period: "May 2022 – Nov 2022",
     description: "Diagnosed network and system failures and configured switches, routers, and wireless access points.",
   },
-];
-
-const skillGroups = [
-  { label: "Languages", skills: ["Java", "Python", "JavaScript"] },
-  { label: "Backend", skills: ["Spring Boot", "Flask", "Node.js", "Express.js", "REST APIs", "Microservices"] },
-  { label: "Data", skills: ["PostgreSQL", "MySQL", "MongoDB"] },
-  { label: "Delivery & security", skills: ["Docker", "CI/CD", "Git", "Swagger", "JWT", "OAuth2", "Unit Testing"] },
 ];
 
 const email = "oyebodej2@gmail.com";
@@ -140,17 +134,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="skills shell section" id="skills" aria-labelledby="skills-title" tabIndex={-1}>
-          <h2 className="section-title" id="skills-title">Technical skills</h2>
-          <div className="skills-grid">
-            {skillGroups.map(({ label, skills }) => (
-              <div className="skill-group" key={label}>
-                <h3>{label}</h3>
-                <ul className="tags">{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-              </div>
-            ))}
-          </div>
-        </section>
+        <Skills />
 
         <section className="credentials shell section" aria-labelledby="credentials-title">
           <h2 className="section-title" id="credentials-title">Education &amp; certifications</h2>
@@ -183,6 +167,7 @@ export default function Home() {
               <ul>
                 <li><Icon name="book" /> Reading</li>
                 <li><Icon name="research" /> Research</li>
+                <li><Icon name="film" /> Movies, especially crime films</li>
               </ul>
             </div>
           </div>
