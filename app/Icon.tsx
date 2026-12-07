@@ -7,23 +7,23 @@ const icons = {
   book: "M12 7c-2.5-2-6-2.5-9-1v13c3-1.5 6.5-1 9 1 2.5-2 6-2.5 9-1V6c-3-1.5-6.5-1-9 1zm0 0v13",
   research: "M9 15h4m-8 6h14m-3-9a5 5 0 0 1 0 9m-4-8-3-2 5-8 3 2zm-1.5-.9-1 1.7",
   film: "M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0 17-5m-12 3 3 2m3-4 3 2M3 12h18m-10 3 4 2-4 2z",
-  coffee: "M4 11h13v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zm13 1h2a2 2 0 0 1 0 4h-2m-15 5h18M9 8c-2-1 2-2 0-4m4 4c-2-1 2-2 0-4",
   braces: "M8 4H7a2 2 0 0 0-2 2v3a3 3 0 0 1-3 3 3 3 0 0 1 3 3v3a2 2 0 0 0 2 2h1m8-16h1a2 2 0 0 1 2 2v3a3 3 0 0 0 3 3 3 3 0 0 0-3 3v3a2 2 0 0 1-2 2h-1",
   network: "M9 3h6v6H9zM3 15h6v6H3zm12 0h6v6h-6zM12 9v3m-6 3v-3h12v3",
   cycle: "M20 7a7.5 7.5 0 0 0-13-1L4 9m0-4v4h4m-4 8a7.5 7.5 0 0 0 13 1l3-3m0 4v-4h-4",
-  key: "M14 13a5 5 0 1 0-4-4L3 16v4h4v-3h3v-3zM16 7h.01",
   test: "M8 3h8m-6 0v6l-5 8a2 2 0 0 0 2 4h10a2 2 0 0 0 2-4l-5-8V3M8 14h8m-6 3 1 1 3-3",
   pin: "M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   mail: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm-2 2 10 6 10-6",
   send: "m22 2-7 20-4-9-9-4 20-7zM22 2 11 13",
   download: "M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4",
-  github: "M9 19c-4.3 1.5-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.8a5.2 5.2 0 0 0-1.4-3.6 4.9 4.9 0 0 0-.1-3.6s-1.1-.3-3.6 1.4a12.4 12.4 0 0 0-6.4 0C6.3 1.2 5.2 1.5 5.2 1.5a4.9 4.9 0 0 0-.1 3.6 5.2 5.2 0 0 0-1.4 3.6c0 5.3 3.2 6.5 6.2 6.8a3.4 3.4 0 0 0-.9 2.6V22",
-  linkedin: "M4 9v11m0-16v.01M9 20V9m0 5a4 4 0 0 1 8 0v6",
 };
 
-export type IconName = keyof typeof icons;
+export type IconName = keyof typeof icons | "github" | "linkedin";
 
 export default function Icon({ name }: { name: IconName }) {
+  if (name === "github" || name === "linkedin") {
+    return <span className={`icon social-icon social-icon--${name}`} aria-hidden="true" />;
+  }
+
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d={icons[name]} />

@@ -16,6 +16,9 @@
   --about-accent: #ff9279;
   --light-theme-action: none;
   --dark-theme-action: grid;
+  --light-logo: block;
+  --dark-logo: none;
+  --github-logo: url("/brands/github.svg");
   --nav-height: 76px;
   --gutter: clamp(20px, 6vw, 100px);
 }
@@ -40,6 +43,9 @@
   --about-accent: #ad371f;
   --light-theme-action: grid;
   --dark-theme-action: none;
+  --light-logo: none;
+  --dark-logo: block;
+  --github-logo: url("/brands/github-dark.svg");
 }
 
 :root[data-theme="dark"] {
@@ -356,6 +362,10 @@ a {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.social-icon { background: center / contain no-repeat; }
+.social-icon--github { background-image: var(--github-logo); }
+.social-icon--linkedin { background-image: url("/brands/linkedin.png"); }
 
 .hero-location .icon { color: var(--accent); }
 
@@ -723,8 +733,9 @@ a {
 }
 
 .skill-icon > .icon { color: var(--accent); }
-.skill-logo { fill: currentColor; }
 .skill-image { object-fit: contain; }
+.skill-image--light { display: var(--light-logo); }
+.skill-image--dark { display: var(--dark-logo); }
 
 .skill-name {
   position: absolute;

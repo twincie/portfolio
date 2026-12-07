@@ -1,26 +1,25 @@
 import Image from "next/image";
 import Icon, { type IconName } from "./Icon";
 import SkillIcons from "./SkillIcons";
-import { skillLogos } from "./skill-logos";
 
-type SkillIcon = IconName | { hex: string; path: string } | { src: string };
+type SkillIcon = IconName | { src: string; darkSrc?: string; size?: number };
 
 const groups = [
   {
     label: "Languages",
     skills: [
-      { name: "Java", icon: "coffee" },
-      { name: "Python", icon: skillLogos.python },
-      { name: "JavaScript", icon: skillLogos.javascript },
+      { name: "Java", icon: { src: "/brands/java.png" } },
+      { name: "Python", icon: { src: "/brands/python.svg" } },
+      { name: "JavaScript", icon: { src: "/brands/javascript.svg" } },
     ],
   },
   {
     label: "Backend",
     skills: [
-      { name: "Spring Boot", icon: skillLogos.springboot },
-      { name: "Flask", icon: skillLogos.flask },
-      { name: "Node.js", icon: skillLogos.nodedotjs },
-      { name: "Express.js", icon: skillLogos.express },
+      { name: "Spring Boot", icon: { src: "/brands/spring-boot.svg" } },
+      { name: "Flask", icon: { src: "/brands/flask.svg" } },
+      { name: "Node.js", icon: { src: "/brands/nodejs.svg" } },
+      { name: "Express.js", icon: { src: "/brands/express.svg" } },
       { name: "REST APIs", icon: "braces" },
       { name: "Microservices", icon: "network" },
     ],
@@ -28,27 +27,27 @@ const groups = [
   {
     label: "Data",
     skills: [
-      { name: "PostgreSQL", icon: skillLogos.postgresql },
-      { name: "MySQL", icon: skillLogos.mysql },
-      { name: "MongoDB", icon: skillLogos.mongodb },
+      { name: "PostgreSQL", icon: { src: "/brands/postgresql.svg" } },
+      { name: "MySQL", icon: { src: "/brands/mysql.png" } },
+      { name: "MongoDB", icon: { src: "/brands/mongodb.png" } },
     ],
   },
   {
     label: "Delivery & security",
     skills: [
-      { name: "Docker", icon: skillLogos.docker },
+      { name: "Docker", icon: { src: "/brands/docker.svg", darkSrc: "/brands/docker-dark.svg", size: 40 } },
       { name: "CI/CD", icon: "cycle" },
-      { name: "Git", icon: skillLogos.git },
-      { name: "Swagger", icon: skillLogos.swagger },
-      { name: "JWT", icon: skillLogos.jsonwebtokens },
-      { name: "OAuth2", icon: "key" },
+      { name: "Git", icon: { src: "/brands/git.svg" } },
+      { name: "Swagger", icon: { src: "/brands/swagger.png" } },
+      { name: "JWT", icon: { src: "/brands/jwt.png" } },
+      { name: "OAuth2", icon: { src: "/brands/oauth.png" } },
       { name: "Unit Testing", icon: "test" },
     ],
   },
   {
     label: "AI tools",
     skills: [
-      { name: "Codex", icon: { src: "/ai-tools/codex.webp" } },
+      { name: "Codex", icon: { src: "/ai-tools/codex.webp", darkSrc: "/ai-tools/codex-dark.webp", size: 40 } },
       { name: "DeepSeek", icon: { src: "/ai-tools/deepseek.svg" } },
       { name: "Claude", icon: { src: "/ai-tools/claude.svg" } },
     ],
@@ -57,19 +56,13 @@ const groups = [
 
 function SkillMark({ icon }: { icon: SkillIcon }) {
   if (typeof icon === "string") return <Icon name={icon} />;
-  if ("src" in icon) return <Image src={icon.src} alt="" width={32} height={32} className="skill-image" />;
 
-  const hasBrandColor = icon.hex !== "000000" && icon.hex !== "FFFFFF";
+  const { src, darkSrc, size = 32 } = icon;
   return (
-    <svg
-      className="skill-logo"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-      style={hasBrandColor ? { color: `color-mix(in srgb, #${icon.hex} 55%, var(--ink))` } : undefined}
-    >
-      <path d={icon.path} />
-    </svg>
+    <>
+      <Image src={src} alt="" width={size} height={size} className={darkSrc ? "skill-image skill-image--light" : "skill-image"} />
+      {darkSrc && <Image src={darkSrc} alt="" width={size} height={size} className="skill-image skill-image--dark" />}
+    </>
   );
 }
 
