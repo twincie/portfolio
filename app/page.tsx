@@ -1,11 +1,23 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import ContactForm from "./ContactForm";
 import Icon from "./Icon";
 import MobileMenu from "./MobileMenu";
 import Skills from "./Skills";
 import ThemeToggle from "./ThemeToggle";
 import { navigation } from "./navigation";
-import { projects } from "./projects";
+import { projectPath, projects } from "./projects";
+import { homeUrl } from "./site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: homeUrl },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+};
 
 const experience = [
   {
@@ -79,8 +91,8 @@ export default function Home() {
         <section className="work shell section" id="work" aria-labelledby="work-title" tabIndex={-1}>
           <h2 className="section-title" id="work-title">Selected projects</h2>
           <div className="project-list">
-            {projects.map(({ title, description, tags, icon, repository }) => (
-              <article className="project" key={title}>
+            {projects.map(({ slug, title, description, technologies, icon, repository }) => (
+              <article className="project" key={slug}>
                 <div className="project-heading">
                   <span className="project-icon"><Icon name={icon} /></span>
                   <h3>{title}</h3>
@@ -88,13 +100,16 @@ export default function Home() {
                 <p>{description}</p>
                 <div className="project-footer">
                   <ul className="tags" aria-label={`Technologies for ${title}`}>
-                    {tags.map((tag) => <li key={tag}>{tag}</li>)}
+                    {technologies.slice(0, 3).map(({ name }) => <li key={name}>{name}</li>)}
                   </ul>
-                  {repository && (
-                    <a className="text-link link-with-icon project-repository" href={repository} aria-label={`GitHub repository for ${title}`}>
-                      <Icon name="github" /> GitHub
-                    </a>
-                  )}
+                  <div className="project-links">
+                    <Link className="text-link" href={projectPath(slug)} aria-label={`Case study for ${title}`}>Case study</Link>
+                    {repository && (
+                      <a className="text-link link-with-icon" href={repository} aria-label={`GitHub repository for ${title}`}>
+                        <Icon name="github" /> GitHub
+                      </a>
+                    )}
+                  </div>
                 </div>
               </article>
             ))}

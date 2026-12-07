@@ -49,6 +49,46 @@ test("exports the CV and the on-page and social images", async () => {
   assert.equal(socialImage.subarray(1, 4).toString(), "PNG");
 });
 
+test("exports a case study for every project card and lists each URL in the sitemap", async () => {
+  const [home, sitemap] = await Promise.all([
+    readOutput("index.html", "utf8"),
+    readOutput("sitemap.xml", "utf8"),
+  ]);
+  const origin = new URL(home.match(/<link rel="canonical" href="([^"]+)"/)?.[1]).origin;
+  const cards = [...home.matchAll(/<article class="project">([\s\S]*?)<\/article>/g)].map((match) => match[1]);
+  const visited = new Set();
+  assert.ok(cards.length > 0, "The homepage must include project cards");
+
+  for (const card of cards) {
+    const title = card.match(/<h3>([^<]+)<\/h3>/)?.[1];
+    const path = card.match(/href="(\/projects\/[a-z0-9-]+\/)"/)?.[1];
+    assert.ok(path, `Missing case study link for ${title}`);
+    assert.equal(visited.has(path), false, `Duplicate case study URL: ${path}`);
+    visited.add(path);
+
+    const study = await readOutput(`${path.slice(1)}index.html`, "utf8");
+    assert.ok(study.includes(`<h1 class="detail-title" id="case-title">${title}</h1>`));
+    assert.match(study, /<h2>The problem<\/h2>/);
+    assert.match(study, /<h2>What I built<\/h2>/);
+    assert.match(study, /<h2 id="case-stack-title">Technologies<\/h2>/);
+    assert.match(study, /href="\/#work"/);
+    assert.ok(study.includes(`<link rel="canonical" href="${origin}${path}"`));
+    assert.ok(sitemap.includes(`<loc>${origin}${path}</loc>`));
+
+    const repository = card.match(/href="(https:\/\/github\.com\/[^" ]+)"/)?.[1];
+    if (repository) assert.ok(study.includes(`href="${repository}"`));
+  }
+});
+
+test("exports a custom 404 page with working recovery links", async () => {
+  const html = await readOutput("404.html", "utf8");
+  assert.match(html, /<title>Page not found \| Johnson Oyebode<\/title>/);
+  assert.match(html, /<meta name="robots" content="noindex"/);
+  assert.match(html, /<h1 class="detail-title">Page not found<\/h1>/);
+  assert.match(html, /<a[^>]*href="\/"[^>]*>Back to home<\/a>/);
+  assert.match(html, /<a[^>]*href="\/#work"[^>]*>Browse projects<\/a>/);
+});
+
 test("publishes consistent canonical and search discovery URLs", async () => {
   const [html, sitemap, robots] = await Promise.all([
     readOutput("index.html", "utf8"),

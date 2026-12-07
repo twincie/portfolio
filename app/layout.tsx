@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { homeUrl, siteUrl } from "./site";
+import { homeUrl, siteUrl, socialImage } from "./site";
 
 const applySavedTheme = `
   document.documentElement.dataset.js = "";
@@ -62,12 +62,6 @@ export const metadata: Metadata = {
   publisher: "Johnson Oyebode",
   category: "technology",
   keywords: ["Johnson Oyebode", "backend engineer Lagos", "Java developer Nigeria", "Spring Boot developer", "Python backend developer", "REST API developer", "microservices engineer", "fintech backend engineer"],
-  alternates: { canonical: homeUrl },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
-  },
   openGraph: {
     title: "Johnson Oyebode | Backend Engineer in Lagos",
     description: "Java, Spring Boot, Python, APIs, microservices, and production fintech systems.",
@@ -75,13 +69,13 @@ export const metadata: Metadata = {
     url: homeUrl,
     siteName: "Johnson Oyebode Portfolio",
     locale: "en_NG",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Johnson Oyebode — Backend Engineer" }],
+    images: [socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Johnson Oyebode | Backend Engineer in Lagos",
     description: "Java, Spring Boot, Python, APIs, microservices, and production fintech systems.",
-    images: ["/og.png"],
+    images: [socialImage.url],
   },
   icons: {
     icon: "/favicon.svg",

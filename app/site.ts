@@ -6,3 +6,5 @@ export const siteUrl = (
 ).replace(/\/$/, "");
 
 export const homeUrl = `${siteUrl}/`;
+
+export const socialImage = { url: "/og.png", width: 1200, height: 630, alt: "Johnson Oyebode — Backend Engineer" };
